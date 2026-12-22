@@ -1,4 +1,4 @@
-# Termait
+# TermAIt
 
 Wait, what was that command again? **TermAIt** is an AI-powered terminal command generator that translates natural language into executable shell commands.
 
@@ -38,7 +38,7 @@ You can create a configuration file at `~/.termait` (or `~/.config/termait/confi
   "openai": {
     "api_base": "http://localhost:11434/v1",
     "model": "llama3",
-    "api_key": "ollama"
+    "api_key": "dummy-key"
   }
 }
 ```
@@ -53,8 +53,8 @@ If you prefer environment variables:
 *   `ANTHROPIC_API_KEY`: Your API key.
 *   `ANTHROPIC_MODEL`: Model to use (default: `claude-3-5-sonnet-20241022`).
 
-**OpenAI / Local**
-*   `OPENAI_API_KEY`: Your API key (use "ollama" or dummy value for local).
+**OpenAI / Local (Ollama)**
+*   `OPENAI_API_KEY`: Your API key (use a dummy value for local).
 *   `OPENAI_API_BASE`: Base URL (e.g., `http://localhost:11434/v1`).
 *   `OPENAI_MODEL`: Model to use (e.g., `gpt-4o`, `llama3`).
 

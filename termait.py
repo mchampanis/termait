@@ -1,38 +1,44 @@
-import os
-import sys
 import argparse
-import subprocess
 import json
+import os
+import re
+import subprocess
+import sys
+
 from abc import ABC, abstractmethod
-from typing import Optional, Dict, Any, List
+from typing import Any, Dict, Optional
+from urllib.parse import urljoin
 
 from anthropic import Anthropic
 from openai import OpenAI
 from rich.console import Console
 from rich.panel import Panel
-import re
 
 from prompt_toolkit import PromptSession
 from prompt_toolkit.key_binding import KeyBindings
 from prompt_toolkit.keys import Keys
 
+
 # Initialize Rich console
 console = Console()
+
 
 def get_system_prompt() -> str:
     shell = os.environ.get("SHELL", "unknown")
     os_name = sys.platform
+
     return f"""You are an expert terminal command generator. 
     The user's OS is: {os_name}.
-    The user's Shell is: {shell}.
+    The user's shell is: {shell}.
     
     Your task is to translate natural language requests into the most appropriate terminal command.
     
     CRITICAL OUTPUT INSTRUCTIONS:
-    1. You MUST output a valid JSON object.
-    2. The JSON must have exactly two keys: "command" and "explanation".
-    3. Do NOT wrap the JSON in markdown code blocks.
-    4. Do NOT include any other text before or after the JSON.
+    1. Explain briefly without unnecessary descriptions.
+    2. You MUST output a valid JSON object.
+    3. The JSON must have exactly two keys: "command" and "explanation".
+    4. Do NOT wrap the JSON in markdown code blocks.
+    5. Do NOT include any other text before or after the JSON.
     
     Example:
     {{
@@ -82,12 +88,15 @@ class OpenAIProvider(LLMProvider):
         # but OpenAI client requires something.
         if not api_key and base_url:
             api_key = "dummy-key"
+
+        if base_url and not (base_url.endswith('/v1') or base_url.endswith('/v1/')):
+            base_url = urljoin(base_url, "v1") 
         
         self.client = OpenAI(api_key=api_key, base_url=base_url)
 
     @property
     def name(self) -> str:
-        return f"OpenAI/Local ({self.model})"
+        return f"OpenAI/Local (Ollama) ({self.model})"
 
     def generate_command(self, prompt: str) -> str:
         messages = [
